@@ -3,7 +3,7 @@
 @import '@fontsource/barlow/latin-500.css';
 @import '@fontsource/barlow-condensed/latin-600.css';
 @import '@fontsource/barlow-condensed/latin-700.css';
-:root { --red: #D4121A; --ink: #140807; --paper: #F1E6CF; --steel: #EEE8DF; --caption: #FFD21A; --edge: 6.2vw; --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif; }
+:root { --red: #D4121A; --ink: #140807; --paper: #FFFFFF; --steel: #EEE8DF; --caption: #FFD21A; --edge: 6.2vw; --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif; }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--red); scroll-behavior: smooth; }
 body { font: 400 18px/1.5 Barlow, sans-serif; color: var(--ink); }
