@@ -48,8 +48,8 @@ void main(){ vUv=uv; vInfo=info; vP=position; vSwap=uPanel[int(info.x+.5)]; vec4
 
 export const wallFrag = /* glsl */`
 precision highp sampler2DArray;
-uniform sampler2DArray uPics; uniform float uTime; uniform float uRise; uniform float uFar; uniform float uGold; uniform float uFarY; uniform float uDim; uniform float uCor;
-varying vec2 vUv; varying vec3 vP; varying vec3 vInfo; varying vec3 vSwap;
+uniform sampler2DArray uPics; uniform float uTime; uniform float uRise; uniform float uFar; uniform float uGold; uniform float uFarY; uniform float uRedden; uniform float uFlat; uniform float uCor;
+varying vec2 vUv; varying vec3 vP; varying vec3 vInfo; varying vec3 vW; varying vec3 vSwap;
 ${noise}
 vec2 fit(vec2 uv,float asp,float id){ // cover-fit a 5:4 picture, always drifting slowly
   float r=asp/1.25; vec2 s=r>1.?vec2(1.,1./r):vec2(r,1.);
@@ -87,7 +87,11 @@ void main(){
     float ao=mix(.42,1.,smoothstep(0.,.75,vUv.y));
     c=mix(sh*uCor,c*ao,uRise);
   }
-  gl_FragColor=vec4(c*uDim,1.);
+  // when the title lands the pictures fade away completely and leave plain red letters with
+  // shaded sides; the shading flattens out as the plate becomes the small logo
+  vec3 N=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(N,cameraPosition-vW)<0.) N=-N;
+  float lit=.5+.5*dot(N.xy,vec2(-.573,.819)), shade=mix(.26,.70,lit)*mix(1.,.80,smoothstep(.4,1.,vUv.y));
+  gl_FragColor=vec4(mix(c,vec3(${RED.join(',')})*mix(shade,1.,uFlat),uRedden),1.);
 }`;
 
 // ---- black glossy floor that becomes the red wall --------------------------

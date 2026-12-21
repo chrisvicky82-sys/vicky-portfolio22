@@ -39,7 +39,7 @@ export class Film {
     const { geo, walls, panels } = plateWithName(this.nameLay, { border: BORDER, depth: DEPTH });
     this.panels = panels; this.plate = new THREE.Group(); this.plateMesh = new THREE.Mesh(geo, plateMat);
     const swaps = panels.map(() => new THREE.Vector3());
-    this.wallU = { uPics: uni(this.tex.walls), uTime: uni(0), uRise: uni(0), uFar: uni(1), uGold: uni(1), uFarY: uni(CAP), uDim: uni(1), uCor: uni(1), uPanel: uni(swaps) };
+    this.wallU = { uPics: uni(this.tex.walls), uTime: uni(0), uRise: uni(0), uFar: uni(1), uGold: uni(1), uFarY: uni(CAP), uRedden: uni(0), uFlat: uni(0), uCor: uni(1), uPanel: uni(swaps) };
     this.walls = new THREE.Mesh(walls, new THREE.ShaderMaterial({ vertexShader: S.wallVert, fragmentShader: S.wallFrag, uniforms: this.wallU, defines: { PANELS: panels.length } }));
     this.plate.add(this.plateMesh, this.walls); scene.add(this.plate);
     // --- PORTFOLIO + job title, one mesh per letter, each on its own hinge
@@ -183,7 +183,7 @@ export class Film {
     // plate lifts off, shrinks, becomes the logo
     const L = t - T.lift, up = smoother(0, .55, L), go = smoother(.12, 1.45, L), G = this.logo, s = lerp(1, G.s, go), arc = Math.sin(go * Math.PI);
     this.plate.scale.setScalar(s); this.plate.position.set(lerp(this.plateX, G.x, go), lerp(this.y0, G.y, go) + arc * 2.2, up * 3.2 * (1 - go) + arc * 1.5 - go * .2); this.plate.rotation.set(arc * -.10, arc * .16, arc * .03);
-    U.uDim.value = lerp(1, .10, smooth(.6, 1, go));
+    U.uRedden.value = smooth(land - 1.3, land + .15, t); U.uFlat.value = smooth(.35, .95, go);
     // PORTFOLIO swings shut
     this.port.items.forEach(it => { const p = smooth(0, .5, t - it.t), e = p * p * .35 + p * .65; const v = portOn && p < .999; it.pivot.visible = v; if (!v) return; it.pivot.position.set(this.portX + it.L.x, this.portY, 0); it.pivot.rotation.y = -e * Math.PI / 2 * 1.0; it.pivot.scale.set(1, 1, Math.max(.001, 1 - p * p)); });
     // job title swings open
