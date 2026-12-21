@@ -1,0 +1,71 @@
+@import '@fontsource/bangers/latin-400.css';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+:root { --red: #D4121A; --ink: #140807; --paper: #F1E6CF; --steel: #EEE8DF; --caption: #FFD21A; --edge: 6.2vw; --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--red); scroll-behavior: smooth; }
+body { font: 400 18px/1.5 Barlow, sans-serif; color: var(--ink); }
+body.playing { overflow: hidden; background: #000; }
+body.playing #work { display: none; } /* nothing below may load while the film runs */
+#line, #cta { will-change: opacity, transform; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:focus-visible { outline: 3px solid var(--caption); outline-offset: 3px; }
+
+#hero { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: #000; }
+#film { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.bar { position: absolute; left: 0; right: 0; height: 11.6vh; background: #000; will-change: transform; }
+.bar.top { top: 0; } .bar.bottom { bottom: 0; }
+#copy { position: absolute; left: var(--edge); width: 50vw; color: var(--steel); }
+#line { font-size: 23px; line-height: 1.35; max-width: 27em; text-wrap: balance; font-weight: 500; opacity: 0; }
+#cta { display: flex; gap: 14px; margin-top: 24px; opacity: 0; }
+.btn { font: 700 21px/1 var(--cond); letter-spacing: .02em; padding: 16px 26px 17px; border-radius: 3px; text-decoration: none; color: var(--steel); box-shadow: inset 0 0 0 2px var(--steel); transition: background .18s, color .18s; }
+.btn:hover { background: #ffffff24; }
+.btn.solid { background: var(--steel); color: var(--red); } .btn.solid:hover { background: #fff; }
+#skip { position: absolute; right: 36px; bottom: calc(5.8vh - 21px); z-index: 3; font: 600 19px/1 var(--cond); letter-spacing: .02em; color: var(--steel); background: #0009; border: 1.5px solid #eee8df8c; border-radius: 3px; padding: 11px 18px 12px; cursor: pointer; }
+#skip:hover { background: var(--steel); color: #000; }
+#load { position: absolute; inset: 0; background: #000; transition: opacity .4s; }
+#load i { position: absolute; left: 50%; top: 50%; width: 180px; height: 2px; margin-left: -90px; background: linear-gradient(var(--red), var(--red)) 0/0 100% no-repeat #2a1210; }
+#load.done { opacity: 0; pointer-events: none; }
+
+/* the old portfolio, laid out as a comic page */
+#work { background: var(--paper); padding: 110px var(--edge) 0; position: relative; }
+.group { margin-bottom: 104px; }
+.group h2, #contact h2 { font: 700 76px/.95 var(--cond); text-transform: uppercase; letter-spacing: -.005em; text-wrap: balance; }
+.group > p { margin: 10px 0 30px; font-size: 20px; color: #5a3c33; }
+.row { display: grid; gap: 14px; }
+.panel { position: relative; padding: 0; border: 4px solid var(--ink); background: var(--ink); cursor: pointer; overflow: hidden; aspect-ratio: 9/16; font: inherit; }
+.wide .panel { aspect-ratio: 16/9; }
+.panel img, .panel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.panel video { opacity: 0; transition: opacity .25s, transform .5s cubic-bezier(.2,.7,.2,1); } .panel video.on { opacity: 1; }
+.panel:hover img, .panel:hover video { transform: scale(1.05); }
+.panel span { position: absolute; left: -2px; top: -2px; background: var(--caption); border: solid var(--ink); border-width: 0 3px 3px 0; padding: 4px 11px 5px; font: 700 18px/1.1 var(--cond); color: var(--ink); }
+.panel:hover { border-color: var(--red); }
+#contact { margin: 0 calc(var(--edge) * -1); padding: 96px var(--edge) 88px; background: var(--red); color: var(--steel); }
+#contact h2 { font-size: 132px; }
+#contact p { font-size: 21px; max-width: 34em; margin: 20px 0 34px; }
+#contact nav { display: flex; gap: 14px; align-items: center; }
+#contact a.mail { margin-left: 18px; color: inherit; font-size: 21px; text-underline-offset: 5px; }
+
+#player { margin: auto; border: 0; padding: 0; background: none; height: 88vh; max-width: 92vw; }
+#player::backdrop { background: #0a0303ee; }
+#player div { height: 100%; aspect-ratio: 9/16; background: #000; border: 4px solid var(--steel); } #player.wide { height: auto; width: 84vw; } #player.wide div { aspect-ratio: 16/9; height: auto; max-height: 86vh; }
+#player video, #player iframe { width: 100%; height: 100%; border: 0; display: block; object-fit: contain; }
+#player button { position: fixed; top: 24px; right: 32px; font: 600 19px/1 var(--cond); padding: 11px 18px 12px; background: none; color: var(--steel); border: 1.5px solid var(--steel); border-radius: 3px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+@media (max-width: 1100px) {
+  .row { grid-template-columns: repeat(3, 1fr) !important; } .wide .row { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 819px) {
+  #work { padding-top: 64px; } .group { margin-bottom: 64px; } .group h2 { font-size: 46px; } .group > p { font-size: 17px; margin: 8px 0 20px; }
+  .row { grid-template-columns: 1fr 1fr !important; gap: 10px; } .panel { border-width: 3px; } .panel span { font-size: 16px; padding: 3px 8px 4px; }
+  #contact { padding-top: 64px; padding-bottom: 64px; } #contact h2 { font-size: 68px; } #contact p { font-size: 18px; } #contact nav { flex-wrap: wrap; } #contact a.mail { margin: 14px 0 0; flex-basis: 100%; font-size: 19px; }
+  #player { height: 78svh; } #player div { max-width: 92vw; margin: auto; } #player.wide { width: 94vw; } #player button { top: 16px; right: 16px; }
+}
+@media (max-width: 819px) and (orientation: portrait) {
+  #copy { position: static; width: auto; } #line { position: absolute; left: var(--edge); right: var(--edge); top: var(--copy-top, 44%); font-size: 17px; }
+  #cta { position: absolute; left: var(--edge); right: var(--edge); bottom: 22px; margin: 0; gap: 10px; z-index: 2; } #cta .btn { flex: 1; text-align: center; padding: 16px 8px 17px; } #cta .btn:not(.solid) { background: #140807d9; }
+  #skip { right: 18px; }
+}
