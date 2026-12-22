@@ -11,6 +11,7 @@ const FLY = 10.2;                              // length of the single camera fl
 export const T = { fly: COMIC_END - MELT / 2 };
 T.glass = T.fly + 2.9;                          // through the monitor glass (2.6 s after the melt clears)
 T.land = T.fly + FLY; T.walk = T.land + 1.0;
+const LOGO_S = .95;                             // VICKY plate -> corner logo (s)
 const V0 = .4;                                  // walk clip starts here (s)
 
 const ROOM = { w: 3.62 }; ROOM.h = ROOM.w * 9 / 16;
@@ -153,7 +154,9 @@ export class Film {
       it.x = -hW + margin + it.L.x * sJ; it.y = top - CAP * sJ - ri * lead; it.t = at(it.x + it.L.w * sJ / 2 + 8.5) + ri * .10; }));
     this.jobBottom = (hH - (top - CAP * sJ - lead)) / (hH * 2); // fraction from the top, for the HTML copy
     // logo
-    T.lift = Math.min(at(this.plateX + 1.5), Math.min(...this.job.flatMap(r => r.items.map(i => i.t))) - (s ? 1.0 : 0)); const sL = this.sL = hH * 2 * (s ? .042 : .052) / (CAP + BORDER * 2); this.logo = { x: -hW + margin + BORDER * sL, y: hH - hH * 2 * (s ? .085 : .088) + (CAP / 2) * sL * 0, s: sL };
+    // leaves the moment my front touches it, and is parked in the corner before the first job-title letter opens
+    const touch = this.front.findIndex((f, i) => i >= i0 && f >= this.plateX - BORDER), firstJob = Math.min(...this.job.flatMap(r => r.items.map(i => i.t)));
+    T.lift = Math.min(touch < 0 ? Infinity : T.walk + touch / 60 - V0, firstJob - LOGO_S); const sL = this.sL = hH * 2 * (s ? .042 : .052) / (CAP + BORDER * 2); this.logo = { x: -hW + margin + BORDER * sL, y: hH - hH * 2 * (s ? .085 : .088) + (CAP / 2) * sL * 0, s: sL };
   }
 
   flightAt(t) { return this.flight(clamp(t - T.fly, 0, FLY)); }
@@ -185,7 +188,7 @@ export class Film {
     this.walkOn = w > -.05; this.walker.visible = this.walkOn; this.walkTime = clamp(w + V0, 0, (this.path.x.length - 1) / 60);
     this.walker.position.set(lerp(this.walkX[a], this.walkX[b], idx - a), this.walkY, this.zW);
     // plate lifts off, shrinks, becomes the logo
-    const L = t - T.lift, up = smoother(0, .55, L), go = smoother(.12, 1.45, L), G = this.logo, s = lerp(1, G.s, go), arc = Math.sin(go * Math.PI);
+    const L = t - T.lift, up = smoother(0, .36, L), go = smoother(0, LOGO_S, L), G = this.logo, s = lerp(1, G.s, go), arc = Math.sin(go * Math.PI);
     this.plate.scale.setScalar(s); this.plate.position.set(lerp(this.plateX, G.x, go), lerp(this.y0, G.y, go) + arc * 2.2, up * 3.2 * (1 - go) + arc * 1.5 - go * .2); this.plate.rotation.set(arc * -.10, arc * .16, arc * .03);
     U.uRedden.value = smooth(land - 1.3, land + .15, t); U.uFlat.value = smooth(.35, .95, go);
     // PORTFOLIO swings shut as I reach each letter
