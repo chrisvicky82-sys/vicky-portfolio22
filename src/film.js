@@ -141,8 +141,12 @@ export class Film {
     // time at which my body (projected on the title plane) reaches x
     const toTitle = this.D / (this.D - z); const reach = (x) => { for (let i = i0; i < P.length; i++) if (this.walkX[i] * toTitle >= x) return T.walk + i / 60 - V0; return null; };
     const at = (x, n = 0) => reach(x) ?? T.stop + .02 + n * .07;
-    let late = 0; const S1 = 1;
-    this.port.items.forEach(it => { const c = this.portX + it.L.x + it.L.w / 2, r = reach(c + 1.5); it.t = r ?? T.stop + (late++) * .09 - .12; });
+    // PORTFOLIO folds away exactly where the front of my body is: front = its position on the title plane, frame by frame.
+    // 80 px ahead of my centre in profile; it widens as I turn to face the camera (frames 206-226 of the clip)
+    let far = -Infinity; this.front = P.map((p, i) => (far = Math.max(far, (this.walkX[i] + k * lerp(80, 185, smooth(206, 226, i))) * toTitle)));
+    this.port.items.forEach(it => { const x = this.portX + it.L.x; it.from = x - 5; it.to = x + 5.4; });
+    // on a phone I stop before the last letters: the same sweep carries on past me while I slow down and turn
+    const more = Math.max(0, this.port.items.at(-1).to + .5 - far); if (more) this.front = this.front.map((f, i) => f + more * smooth(185, this.stopI + 4, i));
     // job title
     const s = this.stack, margin = this.margin = hW * 2 * .062, sJ = Math.min(hH * 2 * (s ? .13 : .222) / CAP, hW * 2 * (s ? .876 : .545) / this.job[1].width), lead = CAP * sJ * 1.14; this.sJ = sJ;
     const top = hH - hH * 2 * (s ? .135 : .175); this.job.forEach((row, ri) => row.items.forEach(it => {
@@ -184,8 +188,9 @@ export class Film {
     const L = t - T.lift, up = smoother(0, .55, L), go = smoother(.12, 1.45, L), G = this.logo, s = lerp(1, G.s, go), arc = Math.sin(go * Math.PI);
     this.plate.scale.setScalar(s); this.plate.position.set(lerp(this.plateX, G.x, go), lerp(this.y0, G.y, go) + arc * 2.2, up * 3.2 * (1 - go) + arc * 1.5 - go * .2); this.plate.rotation.set(arc * -.10, arc * .16, arc * .03);
     U.uRedden.value = smooth(land - 1.3, land + .15, t); U.uFlat.value = smooth(.35, .95, go);
-    // PORTFOLIO swings shut
-    this.port.items.forEach(it => { const p = smooth(0, .5, t - it.t), e = p * p * .35 + p * .65; const v = portOn && p < .999; it.pivot.visible = v; if (!v) return; it.pivot.position.set(this.portX + it.L.x, this.portY, 0); it.pivot.rotation.y = -e * Math.PI / 2 * 1.0; it.pivot.scale.set(1, 1, Math.max(.001, 1 - p * p)); });
+    // PORTFOLIO swings shut as I reach each letter
+    const front = lerp(this.front[a], this.front[b], idx - a);
+    this.port.items.forEach(it => { const p = smooth(it.from, it.to, front), e = p * p * .35 + p * .65; const v = portOn && p < .999; it.pivot.visible = v; if (!v) return; it.pivot.position.set(this.portX + it.L.x, this.portY, 0); it.pivot.rotation.y = -e * Math.PI / 2 * 1.0; it.pivot.scale.set(1, 1, Math.max(.001, 1 - p * p)); });
     // job title swings open
     this.job.forEach(row => row.items.forEach(it => { const u = (t - it.t) / .78, v = u > 0; it.pivot.visible = v; if (!v) return; const p = clamp(u), e = 1 - Math.pow(1 - p, 3) * Math.cos(p * 4.2); it.pivot.position.set(it.x, it.y, 0); it.pivot.rotation.y = -(1 - e) * Math.PI / 2; it.pivot.scale.set(this.sJ, this.sJ, this.sJ * smooth(0, .25, p) + .001); }));
     // post
